@@ -262,6 +262,33 @@ body.os-desktop .sheet .box{max-width:560px}
 #offlineGate button{background:var(--gold);color:#0B2F6B;font-weight:800;font-size:13px;
   padding:11px 20px;border-radius:11px;margin-top:6px}
 
+/* ===== HEADER TERPUSAT / MENYESUAIKAN PLATFORM =====
+   HP  : brand & statistik rata kiri (hemat ruang, jempol mudah)
+   Lebar: seluruh isi header di tengah, sejajar dengan grid menu      */
+.head-inner{display:block}
+body.os-desktop .head-inner{max-width:1180px;margin:0 auto;position:relative}
+body.os-desktop .head-row{justify-content:center;gap:10px;flex-direction:column;align-items:center;text-align:center;position:relative}
+body.os-desktop .head-info{text-align:center}
+body.os-desktop .head-row .logo{width:46px;height:46px;border-radius:13px}
+body.os-desktop .head-row .head-cashier,.head-row .icon-btn{margin-top:0}
+body.os-desktop .stats{max-width:none;margin-top:10px}
+body.os-desktop .stats .stat{flex:1;padding:6px 14px}
+/* titik status tidak menggeser isi header yang sedang di tengah */
+body.os-desktop .head .netdot{position:absolute;right:2px;top:50%;transform:translateY(-50%)}
+/* tablet: brand di tengah, isi tetap lega */
+@media (min-width:640px) and (max-width:999px){
+  .head-row{justify-content:center}
+  .stats{max-width:none}
+  .head .netdot{position:absolute;right:12px;top:calc(12px + var(--safe-t))}
+  .head{position:sticky}
+}
+/* HP tetap seperti semula */
+@media (max-width:639px){
+  .head-inner{position:relative}
+  .head .netdot{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+  .head-row{padding-right:14px}
+}
+
 /* ==== tanda OS di halaman Toko ==== */
 .osline{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);font-weight:700;
   background:#F6F8FC;border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin-top:6px;line-height:1.35}
@@ -426,7 +453,8 @@ body.os-desktop .sheet .box{max-width:560px}
 
   <!-- HEADER -->
   <header class="head">
-    <div class="head-row">
+    <div class="head-inner">
+      <div class="head-row">
       <div class="logo" id="logoBox">☕</div>
       <div class="head-info">
         <h1 id="shopName">Warung Saya</h1>
@@ -436,10 +464,11 @@ body.os-desktop .sheet .box{max-width:560px}
       </div>
       <span class="netdot" id="netDot" title="Status koneksi"></span><button class="install" id="installBtn">⬇️ Install</button>
     </div>
-    <div class="stats">
+      <div class="stats">
       <button class="stat" data-stat="omzet" aria-label="Lihat rincian omzet"><small>Omzet</small><strong id="statOmzet">Rp 0</strong><span id="statDate">—</span></button>
       <button class="stat" data-stat="nota" aria-label="Lihat daftar nota"><small>Nota</small><strong id="statTrx">0</strong><span>hari ini</span></button>
       <button class="stat" data-stat="rata" aria-label="Lihat menu terlaris"><small>Rata²</small><strong id="statAvg">Rp 0</strong><span>/ struk</span></button>
+    </div>
     </div>
   </header>
 
@@ -1195,7 +1224,7 @@ if (!navigator.onLine) tandaiOffline();
 const DEFAULT_SHOP={name:'Warung Saya',sub:'',tag:'Kopi segar, harga jujur',logoType:'emoji',logoValue:'☕',theme:'biru',thumbSize:36,cols:0,paper:58,priceFmt:'kp',thanks:'Terima kasih sudah mampir!',footer:'Sampai jumpa lagi ☕',cashiers:['Kasir 1'],cashier:'Kasir 1'};
 const THEMES={biru:{p:'#0B2F6B',p2:'#1B4F9C',sky:'#E8EFFA',bg:'#FFFFFF'},kopi:{p:'#4E342E',p2:'#8D6E63',sky:'#EFEBE9',bg:'#FFFFFF'},hijau:{p:'#14532D',p2:'#16A34A',sky:'#E6F4EA',bg:'#FFFFFF'},hitam:{p:'#111827',p2:'#4B5563',sky:'#E5E7EB',bg:'#FFFFFF'}};
 const EMOJIS=['☕','🍵','🍶','🥤','🥛','🍰','🍩','💧','🍹','⭐','🔥','🏪'];
-const APP_VERSION='v2.3';
+const APP_VERSION='v2.4';
 const LS_MENU='bonekopi_menu_v2',LS_CART='bonekopi_cart_v1',LS_ORDERS='bonekopi_orders_v1',LS_SHOP='bonekopi_shop_v1';
 function initMenu(){
   const v2=load(LS_MENU,null); if(v2) return v2.map(m=>{if(m.badge==='5rb') m.badge=''; return m;});
