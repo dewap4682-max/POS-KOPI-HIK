@@ -247,22 +247,11 @@ body.os-desktop .toast{bottom:132px}
 body.os-desktop .sheet .box{max-width:560px}
 
 /* ===== INDIKATOR KONEKSI (lemot / offline) ===== */
-.netdot{width:8px;height:8px;border-radius:50%;background:#7FE3A5;flex-shrink:0;
-  box-shadow:0 0 0 0 rgba(127,227,165,.6);transition:background .2s}
+.netdot{width:9px;height:9px;border-radius:50%;background:#7FE3A5;flex-shrink:0;
+  transition:background .2s;cursor:pointer;position:relative}
+.netdot::after{content:'';position:absolute;inset:-6px;border-radius:50%}
 .netdot.slow{background:#FFD54F;box-shadow:none}
 .netdot.off{background:#FF8A80;box-shadow:none}
-#netBar{position:fixed;left:50%;transform:translateX(-50%) translateY(-140%);
-  bottom:calc(70px + var(--safe-b));width:calc(100% - 24px);max-width:520px;
-  background:#B3261E;color:#fff;border-radius:12px;padding:9px 12px;z-index:85;
-  font-size:12px;font-weight:800;display:flex;align-items:center;gap:8px;
-  box-shadow:0 8px 22px rgba(0,0,0,.3);transition:transform .25s}
-#netBar.show{transform:translateX(-50%) translateY(0)}
-#netBar.lemot{background:#8A6100}
-#netBar button{margin-left:auto;background:rgba(255,255,255,.2);color:#fff;
-  border-radius:8px;padding:5px 10px;font-weight:800;font-size:11px;flex-shrink:0;white-space:nowrap}
-#netBar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
-body.os-desktop #netBar{max-width:760px;bottom:calc(80px + var(--safe-b))}
-.oflline{z-index:95}
 #offlineGate{position:fixed;inset:0;background:rgba(11,47,107,.96);color:#fff;z-index:95;
   display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   padding:28px;gap:10px;font-size:13px;line-height:1.6}
@@ -687,12 +676,6 @@ body.os-desktop #netBar{max-width:760px;bottom:calc(80px + var(--safe-b))}
   </div>
 </div>
 
-<!-- BAR STATUS KONEKSI -->
-<div id="netBar" role="status" aria-live="polite">
-  <span id="netBarMsg">Koneksi terputus — data tetap aman, transaksi tetap jalan</span>
-  <button id="netRetry">Muat ulang</button>
-</div>
-
 <!-- GERBANG: hanya muncul kalau halaman belum pernah tersimpan & offline -->
 <div id="offlineGate">
   <img src="icon-192.png" alt="">
@@ -1091,27 +1074,17 @@ async function pulihkanDariIndexedDB(){
 const NET = { slow:false, off:false, lastErr:0 };
 const $net = id => document.getElementById(id);
 
+/* Status koneksi HANYA ditandai titik kecil di header — tanpa bar/notifikasi
+   agar layar kasir tetap bersih dan tidak mengganggu. */
 function gambarStatusKoneksi(){
   const dot = $net('netDot');
-  const bar = $net('netBar');
-  const msg = $net('netBarMsg');
-  if (!dot || !bar) return;
-
+  if (!dot) return;
   dot.classList.toggle('off', NET.off);
   dot.classList.toggle('slow', !NET.off && NET.slow);
-
-  const kecil = window.innerWidth < 520;
-  if (NET.off){
-    bar.classList.add('show'); bar.classList.remove('lemot');
-    msg.textContent = kecil ? 'Offline — tetap bisa transaksi'
-                            : 'Koneksi terputus — data tetap aman, transaksi tetap jalan';
-  } else if (NET.slow){
-    bar.classList.add('show'); bar.classList.add('lemot');
-    msg.textContent = kecil ? 'Koneksi lemot — tetap jalan dari penyimpanan'
-                            : 'Koneksi lemot — aplikasi tetap jalan dari penyimpanan';
-  } else {
-    bar.classList.remove('show');
-  }
+  dot.title = NET.off ? 'Offline — transaksi tetap jalan'
+            : NET.slow ? 'Koneksi lemot — memakai penyimpanan'
+            : 'Terhubung';
+  dot.setAttribute('aria-label', dot.title);
 }
 
 function tandaiOffline(){ NET.off = true; NET.slow = false; gambarStatusKoneksi(); }
@@ -1155,10 +1128,18 @@ function pantauJaringanBrowser(){
   if (c.addEventListener) c.addEventListener('change', nilai);
 }
 
-/* tombol muat ulang pada bar */
+/* ketuk titik status = info singkat (tidak ada bar yang menutupi layar) */
 document.addEventListener('DOMContentLoaded', () => {
-  const b = $net('netRetry');
-  if (b) b.onclick = () => { if (navigator.onLine) location.reload(); else cekKecepatan(); };
+  const dot = $net('netDot');
+  if (!dot) return;
+  dot.onclick = () => {
+    try {
+      toast(NET.off ? '📴 Offline — transaksi tetap jalan'
+          : NET.slow ? '🐢 Koneksi lemot — memakai penyimpanan'
+          : '✅ Terhubung');
+    } catch(e){}
+    cekKecepatan();
+  };
 });
 
 /* cek berkala (hemat: 60 detik) + saat tab kembali aktif */
@@ -1214,7 +1195,7 @@ if (!navigator.onLine) tandaiOffline();
 const DEFAULT_SHOP={name:'Warung Saya',sub:'',tag:'Kopi segar, harga jujur',logoType:'emoji',logoValue:'☕',theme:'biru',thumbSize:36,cols:0,paper:58,priceFmt:'kp',thanks:'Terima kasih sudah mampir!',footer:'Sampai jumpa lagi ☕',cashiers:['Kasir 1'],cashier:'Kasir 1'};
 const THEMES={biru:{p:'#0B2F6B',p2:'#1B4F9C',sky:'#E8EFFA',bg:'#FFFFFF'},kopi:{p:'#4E342E',p2:'#8D6E63',sky:'#EFEBE9',bg:'#FFFFFF'},hijau:{p:'#14532D',p2:'#16A34A',sky:'#E6F4EA',bg:'#FFFFFF'},hitam:{p:'#111827',p2:'#4B5563',sky:'#E5E7EB',bg:'#FFFFFF'}};
 const EMOJIS=['☕','🍵','🍶','🥤','🥛','🍰','🍩','💧','🍹','⭐','🔥','🏪'];
-const APP_VERSION='v2.2';
+const APP_VERSION='v2.3';
 const LS_MENU='bonekopi_menu_v2',LS_CART='bonekopi_cart_v1',LS_ORDERS='bonekopi_orders_v1',LS_SHOP='bonekopi_shop_v1';
 function initMenu(){
   const v2=load(LS_MENU,null); if(v2) return v2.map(m=>{if(m.badge==='5rb') m.badge=''; return m;});
