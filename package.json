@@ -1,0 +1,165 @@
+{
+  "name": "pos-warung",
+  "version": "1.0.0",
+  "description": "POS Warung — aplikasi kasir warung kopi & usaha kecil (Android, iOS, Windows, macOS, Linux)",
+  "author": {
+    "name": "dewap4682-max",
+    "email": "dewap4682-max@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "private": true,
+  "main": "electron/main.js",
+  "scripts": {
+    "test": "node -e \"console.log('web app ada di www/')\"",
+    "cap:sync": "npx cap sync",
+    "cap:android": "npx cap add android && npm run cap:sync && npm run assets",
+    "cap:ios": "npx cap add ios && npm run cap:sync && npm run assets",
+    "assets": "npx @capacitor/assets generate --android --ios --iconBackgroundColor '#0B2F6B' --iconBackgroundColorDark '#0B2F6B' --splashBackgroundColor '#0B2F6B' --splashBackgroundColorDark '#0B2F6B'",
+    "electron:start": "electron .",
+    "electron:pack": "electron-builder --dir",
+    "dist:win": "electron-builder --win nsis portable --x64",
+    "dist:mac": "electron-builder --mac dmg zip --x64 --arm64",
+    "dist:linux": "electron-builder --linux AppImage deb --x64"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/share": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2",
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "id.poswarung.app",
+    "productName": "POS Warung",
+    "copyright": "POS Warung",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.js"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "POS-Warung-${version}-Windows-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "POS Warung",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "license": "build/LICENSE.txt"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.business",
+      "icon": "build/icon.icns",
+      "artifactName": "POS-Warung-${version}-macOS-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "POS Warung ${version}",
+      "contents": [
+        {
+          "x": 140,
+          "y": 200,
+          "type": "file"
+        },
+        {
+          "x": 400,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Office",
+      "icon": "build/icons",
+      "synopsis": "Kasir warung kopi offline",
+      "description": "POS Warung — kasir, struk 58mm, laporan harian. Berjalan offline.",
+      "artifactName": "POS-Warung-${version}-Linux-${arch}.${ext}",
+      "executableArgs": [],
+      "maintainer": "dewap4682-max <dewap4682-max@users.noreply.github.com>",
+      "vendor": "POS Warung"
+    },
+    "fileAssociations": [],
+    "asar": true,
+    "extraResources": [
+      {
+        "from": "www",
+        "to": "www",
+        "filter": [
+          "**/*",
+          "!screenshots/**"
+        ]
+      }
+    ]
+  },
+  "homepage": "https://github.com/dewap4682-max/POS-KOPI-HIK",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dewap4682-max/POS-KOPI-HIK.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dewap4682-max/POS-KOPI-HIK/issues"
+  }
+}

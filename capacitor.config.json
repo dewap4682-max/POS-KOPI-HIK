@@ -1,0 +1,27 @@
+{
+  "appId": "id.poswarung.app",
+  "appName": "POS Warung",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#0B2F6B"
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#0B2F6B"
+  },
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0B2F6B",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
+    }
+  }
+}
