@@ -47,7 +47,7 @@
   --scale:1;        /* skala teks & ikon sesuai lebar layar */
   --gap:6px;        /* jarak antar kartu */
   --pad:10px;       /* padding konten */
-  --rail:0px;       /* lebar sidebar (desktop) */
+  --rail:0px;       /* (tidak dipakai — nav selalu di bawah) */
   --safe-t:env(safe-area-inset-top,0px);
   --safe-b:env(safe-area-inset-bottom,0px);
   --safe-l:env(safe-area-inset-left,0px);
@@ -99,8 +99,8 @@ input,select{font-family:inherit}
    Layar 6" ≈ 360–412px. 3 kotak per baris (bisa 2/3/4 di tab Toko).
    Kotak rasio 1:1, gap 6px, latar putih, tulisan kecil tapi jelas. */
 .content{padding:var(--pad) calc(var(--pad) + var(--safe-r)) var(--pad) calc(var(--pad) + var(--safe-l));background:#fff}
-.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gap)}
-.card{min-width:0;aspect-ratio:1/1;background:#fff;border:1px solid #E3E8F0;border-radius:10px;padding:7px 6px 6px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;box-shadow:0 1px 2px rgba(11,47,107,.04)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gap);align-items:start;width:100%}
+.card{min-width:0;min-height:0;aspect-ratio:1/1;width:100%;max-width:100%;background:#fff;border:1px solid #E3E8F0;border-radius:10px;padding:7px 6px 6px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;box-shadow:0 1px 2px rgba(11,47,107,.04)}
 .card:active{transform:scale(.97);background:var(--sky);border-color:var(--p2)}
 .thumb{width:calc(var(--thumb) * var(--scale));height:calc(var(--thumb) * var(--scale));border-radius:9px;flex-shrink:0;display:grid;place-items:center;font-size:calc(var(--thumb) * .58);background:var(--sky);overflow:hidden;line-height:1;margin-bottom:4px}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -190,9 +190,9 @@ input,select{font-family:inherit}
 
 /* iPad / tablet: konten lebih lega */
 @media (min-width:640px){
-  .app{max-width:640px}
-  .cartbar{max-width:620px}
-  .bnav{max-width:640px}
+  .app{max-width:700px}
+  .cartbar{max-width:680px}
+  .bnav{max-width:700px}
 }
 /* Layar sangat kecil (iPhone SE / HP 5") — jangan sampai sesak */
 @media (max-width:339px){
@@ -222,43 +222,56 @@ body.os-desktop .stats .stat strong{font-size:12px}
   .cat{padding:7px 12px}
 }
 
-/* ==== DESKTOP (Windows · macOS · Linux): sidebar kiri + kanvas lebar ==== */
-body.os-desktop .app{max-width:1648px;margin:0 auto;padding-left:var(--rail);padding-bottom:40px;box-shadow:none}
+/* ==== DESKTOP (Windows · macOS · Linux) ====
+   Ketentuan tetap: NAVIGASI SELALU DI BAWAH, di semua platform.
+   Yang berubah hanya lebar kanvas, ukuran kartu, dan skala teks.       */
+body.os-desktop .app{max-width:1648px;margin:0 auto;padding-bottom:110px;box-shadow:none}
 body.os-desktop .bnav{
-  position:fixed;left:0;top:0;bottom:0;width:var(--rail);
-  transform:none;border-radius:0;
-  grid-template-columns:1fr;grid-auto-rows:minmax(0,auto);align-content:start;
-  gap:6px;padding:calc(14px + var(--safe-t)) 8px 14px;
-  box-shadow:2px 0 18px rgba(11,47,107,.18);border-top:none;border-right:1px solid rgba(255,255,255,.14)
+  left:50%;top:auto;bottom:0;transform:translateX(-50%);
+  width:100%;max-width:none;grid-template-columns:repeat(4,1fr);grid-auto-rows:auto;
+  padding:8px 10px calc(9px + var(--safe-b));border-radius:0;
+  border-top:1px solid rgba(255,255,255,.14);border-right:none;
+  box-shadow:0 -6px 18px rgba(11,47,107,.22)
 }
-body.os-desktop .bnav button{padding:10px 4px;gap:5px;border-radius:14px;font-size:11px}
-body.os-desktop .bnav button .ic{width:100%;height:30px}
-body.os-desktop .bnav button .ic svg{width:24px;height:24px}
-body.os-desktop .bnav button .pill{top:6px;width:clamp(38px,80%,54px);height:30px}
-body.os-desktop .bnav button:not(.active):hover{background:rgba(255,255,255,.12);color:#fff}
-body.os-desktop .bnav button.active .pill{opacity:1}
-body.os-desktop .head{border-radius:0;padding:14px calc(20px + var(--safe-r)) 14px calc(20px + var(--safe-l))}
+body.os-desktop .bnav button{padding:5px 2px 2px;gap:3px;border-radius:12px;font-size:11px}
+body.os-desktop .bnav button .ic{width:44px;height:28px}
+body.os-desktop .bnav button .ic svg{width:23px;height:23px}
+body.os-desktop .bnav button .pill{top:2px;width:46px;height:27px}
+body.os-desktop .bnav button:not(.active):hover{color:#fff}
+body.os-desktop .head{border-radius:0 0 16px 16px;padding:14px calc(22px + var(--safe-r)) 14px calc(22px + var(--safe-l))}
 body.os-desktop .head-info h1{font-size:17px}
-body.os-desktop .content{max-width:1180px;margin:0 auto;padding:16px 22px 28px}
-
+body.os-desktop .content{max-width:1180px;margin:0 auto;padding:16px 22px 24px}
 body.os-desktop .grid{gap:10px}
-body.os-desktop .cartbar{left:calc(var(--rail) + (100% - var(--rail)) / 2);max-width:760px;bottom:18px}
-body.os-desktop .sheet .box,.os-desktop .modal .mbox{border-radius:18px 18px 0 0}
-body.os-desktop .toast{bottom:96px}
-/* desktop sempit (jendela Electron 440px): kembali seperti mode HP */
-@media (max-width:820px){
-  body.os-desktop .app{margin-left:0;padding-bottom:120px}
-  body.os-desktop .bnav{position:fixed;left:50%;top:auto;bottom:0;width:100%;max-width:520px;
-    transform:translateX(-50%);grid-template-columns:repeat(4,1fr);grid-auto-rows:auto;
-    padding:6px 6px calc(7px + var(--safe-b));border-radius:0;box-shadow:0 -6px 18px rgba(11,47,107,.22)}
-  body.os-desktop .bnav button{padding:3px 2px 1px}
-  body.os-desktop .bnav button .ic{width:38px;height:25px}
-  body.os-desktop .bnav button .ic svg{width:21px;height:21px}
-  body.os-desktop .bnav button .pill{top:1px;width:40px;height:24px}
-  body.os-desktop .head{border-radius:0 0 16px 16px}
-  body.os-desktop .content{padding:var(--pad) calc(var(--pad) + var(--safe-r))}
-  body.os-desktop .cartbar{left:50%;max-width:500px;bottom:58px}
-}
+body.os-desktop .cartbar{left:50%;max-width:760px;bottom:74px;width:calc(100% - 40px)}
+body.os-desktop .toast{bottom:132px}
+body.os-desktop .sheet .box{max-width:560px}
+
+/* ===== INDIKATOR KONEKSI (lemot / offline) ===== */
+.netdot{width:8px;height:8px;border-radius:50%;background:#7FE3A5;flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(127,227,165,.6);transition:background .2s}
+.netdot.slow{background:#FFD54F;box-shadow:none}
+.netdot.off{background:#FF8A80;box-shadow:none}
+#netBar{position:fixed;left:50%;transform:translateX(-50%) translateY(-140%);
+  bottom:calc(70px + var(--safe-b));width:calc(100% - 24px);max-width:520px;
+  background:#B3261E;color:#fff;border-radius:12px;padding:9px 12px;z-index:85;
+  font-size:12px;font-weight:800;display:flex;align-items:center;gap:8px;
+  box-shadow:0 8px 22px rgba(0,0,0,.3);transition:transform .25s}
+#netBar.show{transform:translateX(-50%) translateY(0)}
+#netBar.lemot{background:#8A6100}
+#netBar button{margin-left:auto;background:rgba(255,255,255,.2);color:#fff;
+  border-radius:8px;padding:5px 10px;font-weight:800;font-size:11px;flex-shrink:0;white-space:nowrap}
+#netBar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+body.os-desktop #netBar{max-width:760px;bottom:calc(80px + var(--safe-b))}
+.oflline{z-index:95}
+#offlineGate{position:fixed;inset:0;background:rgba(11,47,107,.96);color:#fff;z-index:95;
+  display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:28px;gap:10px;font-size:13px;line-height:1.6}
+#offlineGate.show{display:flex}
+#offlineGate img{width:84px;height:84px;border-radius:20px;margin-bottom:6px}
+#offlineGate h2{font-size:17px;margin:0;font-weight:800}
+#offlineGate p{margin:0;opacity:.8;max-width:300px}
+#offlineGate button{background:var(--gold);color:#0B2F6B;font-weight:800;font-size:13px;
+  padding:11px 20px;border-radius:11px;margin-top:6px}
 
 /* ==== tanda OS di halaman Toko ==== */
 .osline{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted);font-weight:700;
@@ -432,7 +445,7 @@ body.os-desktop .toast{bottom:96px}
         <div class="tag" id="shopTag" style="display:none"></div>
         <div class="head-cashier" id="headCashier">👤 Kasir</div>
       </div>
-      <button class="install" id="installBtn">⬇️ Install</button>
+      <span class="netdot" id="netDot" title="Status koneksi"></span><button class="install" id="installBtn">⬇️ Install</button>
     </div>
     <div class="stats">
       <button class="stat" data-stat="omzet" aria-label="Lihat rincian omzet"><small>Omzet</small><strong id="statOmzet">Rp 0</strong><span id="statDate">—</span></button>
@@ -627,6 +640,7 @@ body.os-desktop .toast{bottom:96px}
       </div>
       <p class="hint" style="margin:8px 0 0">Pilih <b>Otomatis</b> agar menu & dasbor menyesuaikan sendiri dengan OS dan ukuran layar (HP, tablet, desktop).</p>
       <div class="osline" id="osInfo"></div>
+      <div class="osline" id="simpanInfo">Sedang menyimpan untuk offline…</div>
       <p class="hint" style="margin:10px 0 6px">Ukuran gambar di dalam kotak.</p>
       <div class="size-grid">
         <button data-thumb="30">Kecil</button>
@@ -671,6 +685,20 @@ body.os-desktop .toast{bottom:96px}
     <button id="updateNowBtn" style="background:#fff;color:#0B7A3E;font-weight:900;padding:7px 12px;border-radius:8px;font-size:12px">Perbarui</button>
     <button id="updateLaterBtn" style="color:#fff;font-size:16px;font-weight:900;padding:0 4px">✕</button>
   </div>
+</div>
+
+<!-- BAR STATUS KONEKSI -->
+<div id="netBar" role="status" aria-live="polite">
+  <span id="netBarMsg">Koneksi terputus — data tetap aman, transaksi tetap jalan</span>
+  <button id="netRetry">Muat ulang</button>
+</div>
+
+<!-- GERBANG: hanya muncul kalau halaman belum pernah tersimpan & offline -->
+<div id="offlineGate">
+  <img src="icon-192.png" alt="">
+  <h2>Belum tersimpan di perangkat</h2>
+  <p>Sambungkan internet sekali lagi, lalu buka aplikasinya. Setelah itu aplikasi bisa dipakai tanpa internet.</p>
+  <button onclick="location.reload()">Coba lagi</button>
 </div>
 
 <!-- CART BAR -->
@@ -929,9 +957,9 @@ function RENCANA_KOLOM(){
   const vw = window.innerWidth, touch = navigator.maxTouchPoints > 0;
   let device='hp';
   if (vw>=1000 || (!touch && vw>=900)) device='desktop'; else if (vw>=640) device='tablet';
-  const rail = (device==='desktop' && vw>820) ? 88 : 0;
-  const isDf = device==='desktop' && vw>820;
-  const contentW = isDf ? Math.min(1180, vw-rail)-44 : Math.min(520,vw)-20;
+  const rail = 0;
+  const isDf = device==='desktop';
+  const contentW = isDf ? Math.min(1180, vw)-44 : Math.min(520,vw)-20;
   return autoCols(contentW, RESP.os, device);
 }
 
@@ -947,9 +975,9 @@ function applyResponsive(){
   else if (vw >= 640) device = 'tablet';
 
   // --- lebar konten efektif ---
-  const rail = (device === 'desktop' && vw > 820) ? 88 : 0;
-  const isDesktopFrame = device === 'desktop' && vw > 820;
-  const contentW = isDesktopFrame ? Math.min(1180, vw - rail) - 44 : Math.min(520, vw) - 20;
+  const rail = 0;   // nav selalu di bawah → tidak ada sidebar
+  const isDesktopFrame = device === 'desktop';
+  const contentW = isDesktopFrame ? Math.min(1180, vw) - 44 : Math.min(520, vw) - 20;
 
   // --- kolom: manual (Toko) menang, kalau tidak hitung otomatis ---
   const manual = [2,3,4].includes(Number(shop && shop.cols)) ? Number(shop.cols) : 0;
@@ -1008,10 +1036,185 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', onRe
 /* iOS: tinggi viewport berubah saat keyboard muncul → jaga layout */
 if (RESP.os === 'ios') document.documentElement.style.setProperty('--safe-b', 'max(env(safe-area-inset-bottom,0px), 8px)');
 
+
+/* ================================================================
+   TAHAN OFFLINE / KONEKSI LEMOT
+   - Indikator titik di header: hijau / kuning (lemot) / merah (offline)
+   - Bar pemberitahuan + tombol "Muat ulang"
+   - Data (nota, menu, pengeluaran) disimpan ganda: localStorage + IndexedDB
+     sehingga tetap ada meski localStorage dibersihkan sistem.
+   - Aplikasi TIDAK pernah menampilkan halaman error saat offline.
+   ================================================================ */
+
+/* ---------- 1. Penyimpanan ganda: localStorage + IndexedDB ---------- */
+const idb = (() => {
+  let dbp = null;
+  function db(){
+    if (!dbp) dbp = new Promise((res, rej) => {
+      if (!('indexedDB' in window)) return rej(new Error('no idb'));
+      const r = indexedDB.open('pos_warung', 1);
+      r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return dbp;
+  }
+  return {
+    async set(k, v){ try{ const d = await db(); return new Promise((res,rej)=>{
+      const t = d.transaction('kv','readwrite'); t.objectStore('kv').put(v, k);
+      t.oncomplete = res; t.onerror = () => rej(t.error); }); }catch(e){} },
+    async get(k){ try{ const d = await db(); return new Promise((res)=>{
+      const t = d.transaction('kv','readonly'); const q = t.objectStore('kv').get(k);
+      q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); }catch(e){ return undefined; } }
+  };
+})();
+
+/* saat aplikasi dibuka: bila localStorage kosong tapi IndexedDB punya data → pulihkan */
+async function pulihkanDariIndexedDB(){
+  const LAKU = ['bonekopi_shop_v1','bonekopi_menu_v2','bonekopi_orders_v1','bonekopi_cart_v1','bonekopi_expenses_v1','bonekopi_notacfg_v1'];
+  let dipulihkan = 0;
+  for (const k of LAKU){
+    try {
+      if (localStorage.getItem(k) === null){
+        const v = await idb.get(k);
+        if (v !== undefined && v !== null){
+          localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+          dipulihkan++;
+        }
+      }
+    } catch(e){}
+  }
+  if (dipulihkan){ try{ toast('Data dipulihkan dari penyimpanan cadangan'); }catch(e){} setTimeout(()=>location.reload(), 900); }
+}
+
+/* ---------- 2. Status koneksi ---------- */
+const NET = { slow:false, off:false, lastErr:0 };
+const $net = id => document.getElementById(id);
+
+function gambarStatusKoneksi(){
+  const dot = $net('netDot');
+  const bar = $net('netBar');
+  const msg = $net('netBarMsg');
+  if (!dot || !bar) return;
+
+  dot.classList.toggle('off', NET.off);
+  dot.classList.toggle('slow', !NET.off && NET.slow);
+
+  const kecil = window.innerWidth < 520;
+  if (NET.off){
+    bar.classList.add('show'); bar.classList.remove('lemot');
+    msg.textContent = kecil ? 'Offline — tetap bisa transaksi'
+                            : 'Koneksi terputus — data tetap aman, transaksi tetap jalan';
+  } else if (NET.slow){
+    bar.classList.add('show'); bar.classList.add('lemot');
+    msg.textContent = kecil ? 'Koneksi lemot — tetap jalan dari penyimpanan'
+                            : 'Koneksi lemot — aplikasi tetap jalan dari penyimpanan';
+  } else {
+    bar.classList.remove('show');
+  }
+}
+
+function tandaiOffline(){ NET.off = true; NET.slow = false; gambarStatusKoneksi(); }
+function tandaiOnline(){ NET.off = false; NET.slow = false; gambarStatusKoneksi(); }
+
+window.addEventListener('offline', tandaiOffline);
+window.addEventListener('online', () => { tandaiOnline(); cekKecepatan(); });
+
+/* deteksi lemot: ukur waktu ambil file kecil (tidak mengganggu transaksi) */
+async function cekKecepatan(){
+  if (!navigator.onLine) { tandaiOffline(); return; }
+  const t0 = performance.now();
+  try {
+    const ctl = new AbortController();
+    const tid = setTimeout(() => ctl.abort(), 6000);
+    /* ?ping= membuat service worker melewati cache → ukur jaringan sebenarnya */
+    await fetch('manifest.json?ping=' + Date.now(), { cache:'no-store', signal: ctl.signal });
+    clearTimeout(tid);
+    const ms = performance.now() - t0;
+    NET.off = false;
+    NET.slow = ms > 2200;          // > 2,2 detik → dianggap lemot
+    gambarStatusKoneksi();
+  } catch(e){
+    // server tidak menjawab cepat: kalau benar-benar offline → merah,
+    // kalau hanya lambat → kuning (aplikasi tetap jalan dari cache)
+    if (!navigator.onLine) tandaiOffline();
+    else { NET.slow = true; NET.off = false; gambarStatusKoneksi(); }
+  }
+}
+
+/* sinyal tambahan dari browser (kalau tersedia): 2g/3g/slow-2g → lemot */
+function pantauJaringanBrowser(){
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!c) return;
+  const nilai = () => {
+    const tipe = c.effectiveType || '';
+    NET.slow = /(^|-)2g$/.test(tipe) || c.saveData === true || (c.rtt && c.rtt > 800);
+    if (navigator.onLine) gambarStatusKoneksi();
+  };
+  nilai();
+  if (c.addEventListener) c.addEventListener('change', nilai);
+}
+
+/* tombol muat ulang pada bar */
+document.addEventListener('DOMContentLoaded', () => {
+  const b = $net('netRetry');
+  if (b) b.onclick = () => { if (navigator.onLine) location.reload(); else cekKecepatan(); };
+});
+
+/* cek berkala (hemat: 60 detik) + saat tab kembali aktif */
+setInterval(() => { if (!document.hidden) cekKecepatan(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) cekKecepatan(); });
+
+/* ---------- 3. Service worker: status "siap offline" ---------- */
+let SW_READY = false;
+function tanyaStatusSW(){
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller){
+      navigator.serviceWorker.controller.postMessage({ type:'PING' });
+    }
+  } catch(e){}
+}
+if (navigator.serviceWorker){
+  navigator.serviceWorker.addEventListener('message', ev => {
+    const d = ev.data || {};
+    if (d.type === 'STATUS'){
+      SW_READY = d.cached > 10;
+      const el = document.getElementById('simpanInfo');
+      if (el) el.textContent = SW_READY
+        ? 'Siap offline — ' + d.cached + ' berkas tersimpan (' + d.version + ')'
+        : 'Sedang menyimpan untuk offline… (' + d.cached + ' berkas)';
+    }
+  });
+}
+
+/* ---------- 4. Jaring pengaman: jangan tampilkan layar error saat offline ---------- */
+window.addEventListener('error', e => {
+  if (/Failed to fetch|NetworkError|Load failed/i.test(String(e.message||''))) {
+    NET.lastErr = Date.now(); tandaiOffline();
+  }
+}, true);
+window.addEventListener('unhandledrejection', e => {
+  const m = String((e.reason && e.reason.message) || e.reason || '');
+  if (/Failed to fetch|NetworkError|Load failed|timeout/i.test(m)) {
+    NET.lastErr = Date.now(); tandaiOffline();
+    e.preventDefault();     // jangan sampai mengganggu transaksi
+  }
+});
+
+/* ---------- 5. Jalankan ---------- */
+window.addEventListener('load', async () => {
+  await pulihkanDariIndexedDB();
+  pantauJaringanBrowser();
+  cekKecepatan();
+  setTimeout(tanyaStatusSW, 1500);
+  setTimeout(tanyaStatusSW, 5000);
+});
+if (!navigator.onLine) tandaiOffline();
+
 const DEFAULT_SHOP={name:'Warung Saya',sub:'',tag:'Kopi segar, harga jujur',logoType:'emoji',logoValue:'☕',theme:'biru',thumbSize:36,cols:0,paper:58,priceFmt:'kp',thanks:'Terima kasih sudah mampir!',footer:'Sampai jumpa lagi ☕',cashiers:['Kasir 1'],cashier:'Kasir 1'};
 const THEMES={biru:{p:'#0B2F6B',p2:'#1B4F9C',sky:'#E8EFFA',bg:'#FFFFFF'},kopi:{p:'#4E342E',p2:'#8D6E63',sky:'#EFEBE9',bg:'#FFFFFF'},hijau:{p:'#14532D',p2:'#16A34A',sky:'#E6F4EA',bg:'#FFFFFF'},hitam:{p:'#111827',p2:'#4B5563',sky:'#E5E7EB',bg:'#FFFFFF'}};
 const EMOJIS=['☕','🍵','🍶','🥤','🥛','🍰','🍩','💧','🍹','⭐','🔥','🏪'];
-const APP_VERSION='v2.1';
+const APP_VERSION='v2.2';
 const LS_MENU='bonekopi_menu_v2',LS_CART='bonekopi_cart_v1',LS_ORDERS='bonekopi_orders_v1',LS_SHOP='bonekopi_shop_v1';
 function initMenu(){
   const v2=load(LS_MENU,null); if(v2) return v2.map(m=>{if(m.badge==='5rb') m.badge=''; return m;});
@@ -1060,7 +1263,7 @@ const parsePrice=v=>{
 };
 const todayStr=()=>new Date().toISOString().slice(0,10);
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v)); try{idb.set(k,v);}catch(e){}}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
