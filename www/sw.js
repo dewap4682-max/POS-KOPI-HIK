@@ -6,7 +6,7 @@
    - offline                        -> pakai cache terakhir
    Naikkan CACHE_VERSION setiap rilis agar pembaruan tersebar.
    ================================================================ */
-const CACHE_VERSION = 'bonekopi-v24';
+const CACHE_VERSION = 'bonekopi-v25';
 const ASSETS = [
   './', './index.html', './manifest.json', './cetak.js',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './icon.ico',
