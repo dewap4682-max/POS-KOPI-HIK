@@ -1,0 +1,9 @@
+POS Warung
+Aplikasi kasir warung kopi & usaha kecil.
+
+Lisensi MIT — bebas dipakai, diubah, dan dijual kembali.
+Aplikasi ini berjalan sepenuhnya offline. Data (nota, menu, pengeluaran)
+disimpan di perangkat masing-masing dan menjadi tanggung jawab pengguna.
+Tidak ada data yang dikirim ke server mana pun.
+
+Disarankan mencadangkan data secara berkala dari tab Toko → Cadangkan Data.

@@ -1,0 +1,272 @@
+name: Build Installer Lintas Platform
+
+# Jalankan otomatis setiap push ke main, atau manual dari tab Actions,
+# atau saat membuat Release/Tag (mis. v1.0.0).
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versi rilis (kosongkan = pakai package.json)'
+        required: false
+        default: ''
+
+env:
+  NODE_VERSION: '20'
+  ELECTRON_CACHE: ${{ github.workspace }}/.cache/electron
+  ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
+
+jobs:
+  # ============================================================
+  # 1) DESKTOP: Windows (.exe) — jalan di runner Windows
+  # ============================================================
+  windows:
+    name: Windows installer (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build installer Windows (NSIS + portable)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win nsis portable --x64 --publish never
+
+      - name: Tampilkan hasil
+        run: dir dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+          if-no-files-found: error
+          retention-days: 30
+
+  # ============================================================
+  # 2) DESKTOP: macOS (.dmg) — runner macOS (wajib macOS)
+  # ============================================================
+  macos:
+    name: macOS installer (.dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Buat ikon .icns
+        run: node scripts/make-icns.js
+
+      - name: Build installer macOS (Intel + Apple Silicon)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --mac dmg zip --x64 --arm64 --publish never
+
+      - name: Tampilkan hasil
+        run: ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-macos
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.blockmap
+          if-no-files-found: error
+          retention-days: 30
+
+  # ============================================================
+  # 3) DESKTOP: Linux (.AppImage + .deb) — runner Ubuntu
+  # ============================================================
+  linux:
+    name: Linux installer (.AppImage / .deb)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build installer Linux
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --linux AppImage deb --x64 --publish never
+
+      - name: Tampilkan hasil
+        run: ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: error
+          retention-days: 30
+
+  # ============================================================
+  # 4) ANDROID: .apk + .aab (debug-signed, langsung bisa dipasang)
+  # ============================================================
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Tambah platform Android + ikon & splash
+        run: |
+          npx cap add android
+          npx cap sync android
+          npm run assets || echo "Generator ikon dilewati (pakai ikon default Capacitor)"
+
+      - name: Izin Bluetooth + jaringan
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          python3 - "$M" <<'PY'
+          import sys, re
+          p = sys.argv[1]
+          s = open(p).read()
+          perms = '''
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+              <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
+          '''
+          if 'BLUETOOTH_CONNECT' not in s:
+              s = s.replace('<application', perms + '\n    <application', 1)
+              open(p,'w').write(s)
+              print('izin ditambahkan')
+          else:
+              print('izin sudah ada')
+          PY
+
+      - name: Build APK debug + AAB release
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew bundleRelease --no-daemon || echo "AAB release butuh keystore, dilewati"
+
+      - name: Salin hasil
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/POS-Warung-Android.apk || true
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/POS-Warung-Android-unsigned.apk || true
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/POS-Warung-Android.aab || true
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-android
+          path: |
+            dist/*.apk
+            dist/*.aab
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ============================================================
+  # 5) PWA siap deploy (GitHub Pages)
+  # ============================================================
+  pwa:
+    name: Paket PWA (web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ambil folder www
+        run: |
+          mkdir -p dist
+          cp -r www/* dist/
+          echo "Siap di-deploy ke GitHub Pages / Netlify."
+          ls dist | head -30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pwa-web
+          path: dist
+          retention-days: 30
+
+  # ============================================================
+  # 6) GABUNGKAN semua installer ke 1 Release (kalau dipicu tag v*)
+  # ============================================================
+  release:
+    name: Publikasikan Release
+    needs: [windows, macos, linux, android]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Kumpulkan semua installer
+        run: |
+          mkdir -p release
+          find artifacts -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.zip' -o -name '*.AppImage' -o -name '*.deb' -o -name '*.apk' -o -name '*.aab' \) -exec cp {} release/ \;
+          ls -lh release
+
+      - name: Buat isi catatan rilis
+        run: |
+          cat > release/NOTES.md <<'MD'
+          ## POS Warung — installer siap pasang
+
+          | Perangkat | File | Cara pasang |
+          |---|---|---|
+          | **Windows 10/11** | `POS-Warung-*-Windows-x64.exe` | klik 2x → Next → selesai (ada juga versi *portable* tanpa install) |
+          | **macOS (Intel & M1/M2)** | `POS-Warung-*-macOS-*.dmg` | buka → seret ikon ke Applications |
+          | **Linux** | `*.AppImage` / `*.deb` | AppImage: `chmod +x` lalu klik 2x · deb: `sudo dpkg -i` |
+          | **Android** | `POS-Warung-Android.apk` | aktifkan "Install dari sumber tidak dikenal" → pasang |
+          | **iPhone / iPad** | — | buka link web → Safari → **Bagikan → Tambahkan ke Layar Utama** |
+          | **Semua perangkat** | `pwa-web` (artifact) | bisa dibuka langsung tanpa install |
+
+          > macOS: karena belum ditandatangani Apple, saat pertama dibuka klik kanan → **Open**,
+          > atau jalankan `xattr -cr /Applications/POS\ Warung.app`.
+          > Android APK ini bertanda *debug* — cukup untuk dipakai sendiri, untuk Play Store perlu keystore sendiri.
+          MD
+
+      - name: Upload ke Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release/NOTES.md
+          files: release/*
+          draft: false
+          generate_release_notes: true
