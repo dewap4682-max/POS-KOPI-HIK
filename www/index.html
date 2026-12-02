@@ -1226,7 +1226,7 @@ if (!navigator.onLine) tandaiOffline();
 const DEFAULT_SHOP={name:'Warung Saya',sub:'',tag:'Kopi segar, harga jujur',logoType:'emoji',logoValue:'☕',theme:'biru',thumbSize:36,cols:0,paper:58,priceFmt:'kp',thanks:'Terima kasih sudah mampir!',footer:'Sampai jumpa lagi ☕',cashiers:['Kasir 1'],cashier:'Kasir 1'};
 const THEMES={biru:{p:'#0B2F6B',p2:'#1B4F9C',sky:'#E8EFFA',bg:'#FFFFFF'},kopi:{p:'#4E342E',p2:'#8D6E63',sky:'#EFEBE9',bg:'#FFFFFF'},hijau:{p:'#14532D',p2:'#16A34A',sky:'#E6F4EA',bg:'#FFFFFF'},hitam:{p:'#111827',p2:'#4B5563',sky:'#E5E7EB',bg:'#FFFFFF'}};
 const EMOJIS=['☕','🍵','🍶','🥤','🥛','🍰','🍩','💧','🍹','⭐','🔥','🏪'];
-const APP_VERSION='v3.0';
+const APP_VERSION='v3.1';
 const LS_MENU='bonekopi_menu_v2',LS_CART='bonekopi_cart_v1',LS_ORDERS='bonekopi_orders_v1',LS_SHOP='bonekopi_shop_v1';
 function initMenu(){
   const v2=load(LS_MENU,null); if(v2) return v2.map(m=>{if(m.badge==='5rb') m.badge=''; return m;});
@@ -1870,9 +1870,28 @@ function _muatGambar(src){
   });
 }
 
-function _gambarLogo(g, cx, y, ukuran, s){
+/* Logo warung untuk gambar nota.
+   Urutan otomatis (biar tidak pernah kosong):
+     1. gambar logo yang diupload di tab Toko
+     2. huruf awal dari nama warung (mis. "WS")
+     3. ikon aplikasi (uploads/icon.png)
+     4. emoji bawaan ☕                                                   */
+function _logoWarung(s){
   const jenis = s.logoType || 'emoji';
-  const nilai = s.logoValue || '☕';
+  const nilai = (s.logoValue || '').trim();
+  const inisial = String(s.name || 'Warung').trim().split(/\s+/)
+                    .map(k => k[0] || '').join('').slice(0,2).toUpperCase() || 'WS';
+  if (jenis === 'image' && nilai) return {jenis:'image', nilai};
+  if (jenis === 'initials' && nilai) return {jenis:'initials', nilai: nilai.slice(0,2).toUpperCase()};
+  // emoji / belum diatur → pakai nama warung sebagai huruf awal
+  if (s.name) return {jenis:'initials', nilai: inisial};
+  return {jenis:'emoji', nilai: nilai || '☕'};
+}
+
+function _gambarLogo(g, cx, y, ukuran, s){
+  const pilih = _logoWarung(s);
+  const jenis = pilih.jenis;
+  const nilai = pilih.nilai;
   const r = 16;
   const x = cx - ukuran/2;
 
@@ -1896,7 +1915,9 @@ function _gambarLogo(g, cx, y, ukuran, s){
     g.restore();
 
     if (jenis === 'image' && nilai) {
-      const img = await _muatGambar(nilai);
+      let img = await _muatGambar(nilai);
+      if (!img) img = await _muatGambar('icon-192.png');   // cadangan: ikon aplikasi
+      if (!img) img = await _muatGambar('uploads/icon.png');
       if (img) {
         g.save();
         bulat(x+4, y+4, ukuran-8, ukuran-8, r-4);
@@ -1909,13 +1930,15 @@ function _gambarLogo(g, cx, y, ukuran, s){
       }
     }
 
-    // huruf awal
-    if (jenis === 'initials' && nilai) {
+    // huruf awal (juga dipakai bila gambar logo gagal dimuat)
+    const inisialCadangan = String(s.name || 'Warung').trim().split(/\s+/)
+      .map(k => k[0] || '').join('').slice(0,2).toUpperCase() || 'WS';
+    if (jenis === 'image' || jenis === 'initials') {
       g.save();
       g.fillStyle = '#0B2F6B';
       g.font = '700 ' + Math.round(ukuran*0.46) + 'px Arial, Helvetica, sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(String(nilai).slice(0,2).toUpperCase(), cx, y + ukuran/2 + 1);
+      g.fillText(jenis === 'initials' ? nilai : inisialCadangan, cx, y + ukuran/2 + 1);
       g.restore();
       return resolve(true);
     }
@@ -1968,8 +1991,8 @@ async function _canvasNota(o, opsi){
   const garis = () => baris.push({t:'garis'});
 
   /* ==== KEPALA NOTA: logo warung + nama + tagline ==== */
-  if (s.logoType && s.logoValue) baris.push({t:'logo', ukuran: 60});
-  if (s.name) teks(String(s.name).toUpperCase(), 'center', UK.shop, true);
+  baris.push({t:'logo', ukuran: 60});          // logo / huruf awal — selalu tampil
+  teks(String(s.name || 'Warung Saya').toUpperCase(), 'center', UK.shop, true);
   if (s.sub)  teks(String(s.sub).toUpperCase(), 'center', UK.sub, true);
   if (s.tag)  teks(s.tag, 'center', UK.tag, false, 'italic');
   garis();
