@@ -12,7 +12,7 @@
    4. Navigasi selalu dilayani index.html versi cache.
    5. Naikkan CACHE_VERSION setiap rilis.
    ================================================================ */
-const CACHE_VERSION = 'bonekopi-v33';
+const CACHE_VERSION = 'bonekopi-v35';
 const CACHE_PREFIX  = 'bonekopi-';
 
 /* --- aset inti: cukup kecil (~1,5 MB), dijamin tersedia offline --- */
